@@ -1,6 +1,6 @@
 export type Sign = "+" | "-" | "|";
 
-// 120도씩 회전하는 순서: + => - => | => +
+// Rotation order in 120 degree steps: + => - => | => +
 const SIGNS: readonly Sign[] = ["+", "-", "|"];
 
 const mod3 = (n: number): number => ((n % 3) + 3) % 3;
@@ -20,7 +20,7 @@ export class Pleccative {
    * new Pleccative()          // 0
    * new Pleccative(-5)        // -5
    * new Pleccative("|3.5")    // |3.5
-   * new Pleccative(3, "|")    // |3 (magnitude는 0 초과여야 함)
+   * new Pleccative(3, "|")    // |3 (magnitude must be non-negative)
    */
   constructor(value: number | string = 0, sign?: Sign) {
     let magnitude: number;
@@ -49,7 +49,7 @@ export class Pleccative {
       resolved = sign;
     }
 
-    // 크기가 0이면 항상 +0으로 정규화
+    // A zero magnitude is always normalised to +0
     this.magnitude = magnitude;
     this.sign = magnitude === 0 ? "+" : resolved;
   }
@@ -58,24 +58,24 @@ export class Pleccative {
     return value instanceof Pleccative ? value : new Pleccative(value);
   }
 
-  // 부호 회전 (파이썬의 -x, ~x)
-  /** -x: -1을 곱함 (120도 회전) */
+  // Sign rotation
+  /** -x: multiply by -1  (120 degree rotation) */
   neg(): Pleccative {
     return new Pleccative(this.magnitude, signAt(indexOf(this.sign) + 1));
   }
 
-  /** ~x: |1을 곱함 (240도 회전) */
+  /** ~x: multiply by |1  (240° rotation) */
   tilde(): Pleccative {
     return new Pleccative(this.magnitude, signAt(indexOf(this.sign) + 2));
   }
 
-  // 사칙연산
+  // Arithmetic operations
   add(other: PleccativeLike): Pleccative {
     const b = Pleccative.from(other);
     if (this.sign === b.sign) {
       return new Pleccative(this.magnitude + b.magnitude, this.sign);
     }
-    // 부호가 다르면 상쇄되고, 크기가 큰 쪽의 부호를 따라감
+    // If the signs differ, they partly cancel and the result takes the sign of the larger magnitude
     if (this.magnitude >= b.magnitude) {
       return new Pleccative(this.magnitude - b.magnitude, this.sign);
     }
@@ -109,7 +109,7 @@ export class Pleccative {
     );
   }
 
-  // 정수 지수만 지원
+  // Only integer exponents are supported
   pow(exponent: number): Pleccative {
     if (!Number.isInteger(exponent)) {
       throw new TypeError("Exponent must be an integer");
@@ -123,7 +123,7 @@ export class Pleccative {
     );
   }
 
-  // 조회
+  // Inspection
   abs(): number {
     return this.magnitude;
   }
@@ -132,7 +132,7 @@ export class Pleccative {
     return this.magnitude === 0;
   }
 
-  // +, -, 0은 같은 크기의 number type과 같지만, |는 어떠한 number type과도 같지 않음
+  // +, - and 0 equal a plain number of the same value, but | never equals any plain number
   equals(other: PleccativeLike): boolean {
     const b = Pleccative.from(other);
     return this.magnitude === b.magnitude && this.sign === b.sign;
