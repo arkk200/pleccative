@@ -98,7 +98,7 @@ Instances are immutable and expose read-only `magnitude` and `sign` properties. 
 
 ## Credits
 
-This package is a TypeScript port of the Python [`pleccative`](https://pypi.org/project/pleccative/) package by [Dave Pearson (davep)](https://github.com/davep). The behaviour and API design follow his [documentation](https://pleccative.davep.dev/).
+The arithmetic rules (sign rotation, addition, multiplication, division and exponentiation) follow the Python [`pleccative`](https://pypi.org/project/pleccative/) package by [Dave Pearson (davep)](https://github.com/davep), as described in his [documentation](https://pleccative.davep.dev/).
 
 The pleccative numbers meme originated in a post on X by Snowval ([@kittenfacerb](https://x.com/kittenfacerb)).
 
