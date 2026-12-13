@@ -1,7 +1,5 @@
 # Pleccative
 
-![Pleccative number sign diagram](assets/pleccative.png)
-
 A TypeScript implementation of **pleccative numbers**, usable from both JavaScript and TypeScript.
 
 Pleccative numbers have three signs instead of two: positive (`+`), negative (`-`) and pleccative (`|`).
