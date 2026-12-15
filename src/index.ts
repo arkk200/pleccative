@@ -1,10 +1,20 @@
 export type Sign = "+" | "-" | "|";
 
-// Rotation order in 120 degree steps: + => - => | => +
+// Rotation order in 120-degree steps: + -> - -> | -> +.
 const SIGNS: readonly Sign[] = ["+", "-", "|"];
 
 const mod3 = (n: number): number => ((n % 3) + 3) % 3;
-const signAt = (index: number): Sign => SIGNS[mod3(index)] as Sign;
+
+/**
+ * Resolve a sign from a position in the rotational cycle.
+ * The index wraps around modulo 3, so negative positions are valid.
+ * - `0` -> `"+"`, `1` -> `"-"`, `2` -> `"|"`
+ */
+const signAt = (index: number): Sign => SIGNS[mod3(index)];
+
+/**
+ * Resolve the rotational position of a sign.
+ */
 const indexOf = (sign: Sign): number => SIGNS.indexOf(sign);
 
 const LITERAL =
@@ -12,15 +22,20 @@ const LITERAL =
 
 export type PleccativeLike = Pleccative | number | string;
 
+/**
+ * An immutable pleccative number with a magnitude and a rotational sign.
+ *
+ * Pleccative signs rotate in 120-degree steps: + -> - -> | -> +.
+ */
 export class Pleccative {
   readonly magnitude: number;
   readonly sign: Sign;
 
   /**
-   * new Pleccative()          // 0
-   * new Pleccative(-5)        // -5
-   * new Pleccative("|3.5")    // |3.5
-   * new Pleccative(3, "|")    // |3 (magnitude must be non-negative)
+   * Create a pleccative number from a value or from an explicit magnitude and sign.
+   *
+   * @param value A number, a pleccative literal, or a non-negative magnitude.
+   * @param sign The sign to use when `value` is a magnitude.
    */
   constructor(value: number | string = 0, sign?: Sign) {
     let magnitude: number;
@@ -54,22 +69,28 @@ export class Pleccative {
     this.sign = magnitude === 0 ? "+" : resolved;
   }
 
+  /** Convert a pleccative-like value into a Pleccative instance. */
   static from(value: PleccativeLike): Pleccative {
     return value instanceof Pleccative ? value : new Pleccative(value);
   }
 
   // Sign rotation
-  /** -x: multiply by -1  (120 degree rotation) */
+  /** Multiply by -1, rotating the sign by 120 degrees. */
   neg(): Pleccative {
     return new Pleccative(this.magnitude, signAt(indexOf(this.sign) + 1));
   }
 
-  /** ~x: multiply by |1  (240° rotation) */
+  /** Multiply by |1, rotating the sign by 240 degrees. */
   tilde(): Pleccative {
     return new Pleccative(this.magnitude, signAt(indexOf(this.sign) + 2));
   }
 
-  // Arithmetic operations
+  /**
+   * Add another pleccative number using pairwise cancellation.
+   *
+   * Equal signs add magnitudes. Different signs subtract magnitudes and retain
+   * the sign of the larger magnitude.
+   */
   add(other: PleccativeLike): Pleccative {
     const b = Pleccative.from(other);
     if (this.sign === b.sign) {
@@ -82,16 +103,17 @@ export class Pleccative {
     return new Pleccative(b.magnitude - this.magnitude, b.sign);
   }
 
-  /** a - b == a + (-b) */
+  /** Subtract by adding the negated right operand: `a - b == a + (-b)`. */
   sub(other: PleccativeLike): Pleccative {
     return this.add(Pleccative.from(other).neg());
   }
 
-  /** a | b == a + (~b) */
+  /** Combine values using `a | b == a + (~b)`. */
   pleccate(other: PleccativeLike): Pleccative {
     return this.add(Pleccative.from(other).tilde());
   }
 
+  /** Multiply magnitudes and add rotational signs. */
   mul(other: PleccativeLike): Pleccative {
     const b = Pleccative.from(other);
     return new Pleccative(
@@ -100,6 +122,9 @@ export class Pleccative {
     );
   }
 
+  /**
+   * Divide magnitudes and subtract rotational signs.
+   */
   div(other: PleccativeLike): Pleccative {
     const b = Pleccative.from(other);
     if (b.isZero()) throw new RangeError("Division by zero");
@@ -109,7 +134,12 @@ export class Pleccative {
     );
   }
 
-  // Only integer exponents are supported
+  /**
+   * Raise this number to an integer power.
+   *
+   * The magnitude is exponentiated and the sign position is multiplied by the
+   * exponent modulo 3.
+   */
   pow(exponent: number): Pleccative {
     if (!Number.isInteger(exponent)) {
       throw new TypeError("Exponent must be an integer");
@@ -124,20 +154,23 @@ export class Pleccative {
   }
 
   // Inspection
+  /** Return the non-negative magnitude. */
   abs(): number {
     return this.magnitude;
   }
 
-  isZero(): boolean {
+  /** Return whether the magnitude is zero. */
+  private isZero(): boolean {
     return this.magnitude === 0;
   }
 
-  // +, - and 0 equal a plain number of the same value, but | never equals any plain number
+  /** Compare this value with another pleccative-like value. */
   equals(other: PleccativeLike): boolean {
     const b = Pleccative.from(other);
     return this.magnitude === b.magnitude && this.sign === b.sign;
   }
 
+  /** Return the explicit sign and magnitude, or `0` for a zero value. */
   toString(): string {
     return this.isZero() ? "0" : `${this.sign}${this.magnitude}`;
   }
