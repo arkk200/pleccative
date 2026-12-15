@@ -1,6 +1,7 @@
 {
   "name": "pleccative",
   "version": "0.0.3",
+  "packageManager": "pnpm@10.29.2",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -24,5 +25,12 @@
       "require": "./dist/index.cjs"
     }
   },
-  "license": "MIT"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/arkk200/pleccative.git"
+  },
+  "bugs": {
+    "url": "https://github.com/arkk200/pleccative/issues"
+  }
 }
